@@ -776,8 +776,25 @@
     rafId = requestAnimationFrame(tick);
   }
 
+  // Corner decoration images from assets/festivals
+  const CORNERS = { christmas: ["xmas", "tl", "tr"], pongal: ["pongal", "tl", "tr", "bl", "br"], republic: ["republic", "tl", "tr", "bl", "br"], holi: ["holi-exact", "tl", "tr", "bl", "br"] };
+  function showCorners(id) {
+    document.querySelectorAll(".sv-corner").forEach((el) => el.remove());
+    const [name, ...spots] = CORNERS[id] || [];
+    spots.forEach((spot) => {
+      const img = document.createElement("img");
+      img.className = "sv-corner";
+      img.alt = "";
+      img.src = `assets/festivals/${name}-${spot}.png`;
+      img.style.cssText = "position:fixed;z-index:5;pointer-events:none;width:clamp(90px,14vw,260px);height:auto;" +
+        (spot[0] === "t" ? "top:60px;" : "bottom:0;") + (spot[1] === "l" ? "left:0;" : "right:0;");
+      document.body.appendChild(img);
+    });
+  }
+
   function startFestival(mode) {
     activeFestival = mode === "auto" ? detectIndianFestival() : mode;
+    showCorners(activeFestival);
     seedScene(activeFestival);
     ctx.clearRect(0, 0, vw, vh);
     if (rafId) { cancelAnimationFrame(rafId); rafId = null; }

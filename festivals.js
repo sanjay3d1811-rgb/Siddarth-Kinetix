@@ -796,6 +796,8 @@
     activeFestival = mode === "auto" ? detectIndianFestival() : mode;
     showCorners(activeFestival);
     seedScene(activeFestival);
+    // Christmas: keep only snow and corner images (no old sleigh or gift boxes)
+    if (activeFestival === "christmas") { santa = null; specialObjs = []; }
     ctx.clearRect(0, 0, vw, vh);
     if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
     if (activeFestival !== "off" && !reducedMotion) {

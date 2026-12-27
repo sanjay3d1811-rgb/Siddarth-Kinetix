@@ -1,0 +1,54 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner() {
+      return request.auth != null
+        && request.auth.token.email == 'siddarthkinetix@gmail.com';
+    }
+
+    // Client Bookings & Project Inquiries (private to owner!)
+    match /inquiries/{docId} {
+      allow create: if request.resource.data.name is string
+                    && request.resource.data.name.size() > 0
+                    && request.resource.data.name.size() <= 80
+                    && request.resource.data.brief is string
+                    && request.resource.data.brief.size() > 0
+                    && request.resource.data.brief.size() <= 1400
+                    && request.resource.data.status == 'pending';
+      allow read, update, delete: if isOwner();
+    }
+
+    // Public Customer Reviews (anyone can read & submit valid 1–5 star review)
+    match /reviews/{docId} {
+      allow read: if true;
+      allow create: if request.resource.data.name is string
+                    && request.resource.data.name.size() > 0
+                    && request.resource.data.name.size() <= 60
+                    && request.resource.data.comment is string
+                    && request.resource.data.comment.size() > 0
+                    && request.resource.data.comment.size() <= 500
+                    && request.resource.data.rating is number
+                    && request.resource.data.rating >= 1
+                    && request.resource.data.rating <= 5;
+      allow update, delete: if isOwner();
+    }
+
+    // Public Gallery Projects Metadata (owner-only write)
+    match /projects/{docId} {
+      allow read: if true;
+      allow create, update, delete: if isOwner();
+    }
+
+    // Gallery Metadata Docs: meta/subheadings & meta/builtinPosters
+    match /meta/{docId} {
+      allow read: if true;
+      allow write: if isOwner();
+    }
+
+    // Deny everything else by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
